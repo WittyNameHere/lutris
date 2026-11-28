@@ -1093,6 +1093,10 @@ class LutrisWindow(Gtk.ApplicationWindow, DialogLaunchUIDelegate, DialogInstallU
             view.destroy()
 
     def update_view_settings(self):
+        grid_view = self.views.get("grid")
+        if grid_view:
+            grid_view.set_centered(settings.read_bool_setting("center_grid"))
+
         if self.current_view and self.current_view_type == "grid":
             show_badges = settings.read_setting("hide_badges_on_icons") != "True"
             self.current_view.show_badges = show_badges and not bool(self.filters.get("platform"))

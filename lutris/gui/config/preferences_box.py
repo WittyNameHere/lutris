@@ -24,6 +24,12 @@ class InterfacePreferencesBox(BaseConfigBox):
             "help": _("Minimize the Lutris window while playing a game; it will return when the game exits."),
         },
         {
+            "option": "center_grid",
+            "label": _("Center games in grid view"),
+            "type": "bool",
+            "help": _("Centers the game grid horizontally and vertically in the Lutris window."),
+        },
+        {
             "option": "hide_text_under_icons",
             "label": _("Hide text under icons"),
             "type": "bool",
