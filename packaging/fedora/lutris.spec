@@ -1,6 +1,6 @@
 %global source_commit c30c36eecd7a5efdc2ff739bb77ba8d6eaef53ef
 %global upstream_version 0.5.23
-%global custom_build 1
+%global custom_build 2
 %global debug_package %{nil}
 
 Name:           lutris
@@ -15,6 +15,8 @@ Source0:        %{url}/archive/%{source_commit}/%{name}-%{source_commit}.tar.gz
 BuildRequires:  desktop-file-utils
 BuildRequires:  python3-devel
 Requires:       cabextract
+# The bundled lutris.util.magic wrapper loads libmagic via ctypes.
+Requires:       file-libs%{?_isa}
 Requires:       gtk3, psmisc
 Requires:       hicolor-icon-theme
 # According to the INSTALL.rst upstream docs, lutris requires either (xorg-x11-server-Xephyr, xrandr)
@@ -56,6 +58,7 @@ Recommends:     gamescope
 BuildRequires:  fdupes
 BuildRequires:  libappstream-glib
 BuildRequires:  meson, gettext
+BuildRequires:  file-libs, gtk3
 
 %description
 Lutris is a gaming platform for GNU/Linux. Its goal is to make
@@ -66,6 +69,9 @@ on Linux.
 
 %prep
 %autosetup -n %{name}-%{source_commit} -p1
+# Use the bundled libmagic wrapper. Remove the unused external binding from
+# wheel metadata so it does not generate a conflicting RPM dependency.
+sed -i '/^[[:space:]]*"python-magic",[[:space:]]*$/d' pyproject.toml
 
 %generate_buildrequires
 %pyproject_buildrequires
@@ -84,6 +90,11 @@ on Linux.
 
 %check
 %meson_test
+PYTHONPATH=%{buildroot}%{python3_sitelib} %{__python3} -P - <<'PY'
+from lutris.util import magic
+
+assert magic.from_buffer(b"#!/bin/sh\necho Lutris\n", mime=True) == "text/x-shellscript"
+PY
 
 %files -f %{pyproject_files} -f %{name}.lang
 %{_bindir}/%{name}
@@ -112,5 +123,8 @@ on Linux.
 %pycached %{python3_sitelib}/%{name}/optional_settings.py
 
 %changelog
+* Sat Nov 28 2026 WittyNameHere <45863172+WittyNameHere@users.noreply.github.com> - 0.5.23^custom.2-1
+- Use the bundled libmagic wrapper without requiring the conflicting Python binding.
+
 * Fri Nov 27 2026 WittyNameHere <45863172+WittyNameHere@users.noreply.github.com> - 0.5.23^custom.1-1
 - Package the custom Lutris source for Fedora Copr.

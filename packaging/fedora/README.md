@@ -55,13 +55,19 @@ packaging commits intact.
 3. Validate the SRPM and binary RPM, then push the packaging commit and trigger
    the Copr build.
 
-The first package has version `0.5.23^custom.1` with release `1.fc44` on
+The current package has version `0.5.23^custom.2` with release `1.fc44` on
 Fedora 44 and `1.fc45` on Fedora 45. Within a Fedora release, RPM sorts
 `0.5.23-9` below `0.5.23^custom.1-1`, then `0.5.23^custom.2-1`, then
 `0.5.24-1`. While Copr is enabled,
 a newer Fedora upstream version can replace the Copr build until a custom
 build based on that version is published. Review upstream security and bug
 fixes before republishing the custom snapshot.
+
+The Fedora recipe removes the unused `python-magic` entry from the wheel's
+dependency metadata during RPM preparation. Lutris's bundled wrapper calls
+the native library from `file-libs`, which the RPM requires explicitly. This
+allows the same Fedora 44 RPM to install on Nobara 44 alongside its existing
+`python3-file-magic` package.
 
 ## Validate locally
 
